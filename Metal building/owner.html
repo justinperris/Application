@@ -67,6 +67,23 @@
     <div id="clients"></div>
   </div>
 
+  <div class="card" id="howto">
+    <h2>Setting up a client's phone</h2>
+    <div class="note" style="margin-bottom:8px;">Tap <b>Copy message</b> next to a client's link to get this text with their link already inside, ready to paste into a text.</div>
+    <div style="font-size:14px;line-height:1.55;">
+      <b>1. Open the link in the right browser</b><br>
+      Android: <b>Chrome</b>. iPhone: <b>Safari</b>.<br>
+      <span style="color:#b02a37;"><b>Do NOT open it inside another app</b></span> &mdash; Messages previews, Facebook, Messenger, Instagram, Gmail, Outlook, Snapchat, TikTok and similar apps use a built-in browser that can break setup. If the link opens inside an app, tap the &#8942; menu or the compass/share icon and choose <b>Open in Chrome</b> or <b>Open in Safari</b>.<br>
+      <b>2. Wait for the welcome message</b> (&ldquo;Welcome, NAME! This phone is set up.&rdquo;). That uses up the link.<br>
+      <b>3. Put it on the Home Screen</b><br>
+      Android Chrome: &#8942; menu &rarr; <b>Add to Home screen</b> (or <b>Install app</b>).<br>
+      iPhone Safari: Share button (square with an arrow) &rarr; <b>Add to Home Screen</b> &rarr; <b>Add</b>.<br>
+      <b>4. iPhone only:</b> open the new Home Screen icon. If it asks for the link, paste the same link in the box and tap <b>Activate</b> (do this within 15 minutes of step 2).<br>
+      <b>5.</b> Tap <b>Allow</b> for camera and microphone when asked.<br>
+      <b>One phone per link.</b> Don't forward it. New phone? Use <b>Reissue link</b> on the client above.
+    </div>
+  </div>
+
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <h2 style="margin:0;">Reports</h2>
@@ -156,9 +173,19 @@
       try { localStorage.setItem(SEEN, String(r.now)); } catch (e) {}
     }).catch(function (e) { if (e.code !== 'session_expired') toast('Could not load: ' + e.message); });
   }
+  function clientMessage(name, url) {
+    return 'Hi ' + name + ', here is your personal link for Dave\u2019s DIY Field Report:\n' + url + '\n\n' +
+      'One-time setup (about 2 minutes):\n' +
+      '1. Open the link in Chrome (Android) or Safari (iPhone). Do NOT open it inside Messages, Facebook, Messenger, Instagram, Gmail, Outlook or any other app\u2019s built-in browser, because setup can fail there. If it opens inside an app, tap the menu (\u22EE or the share/compass icon) and choose \u201COpen in Chrome\u201D or \u201COpen in Safari\u201D.\n' +
+      '2. Wait for the message \u201CWelcome, ' + name + '! This phone is set up.\u201D\n' +
+      '3. Add it to your Home Screen. Android Chrome: tap \u22EE, then \u201CAdd to Home screen\u201D (or \u201CInstall app\u201D). iPhone Safari: tap the Share button, then \u201CAdd to Home Screen\u201D, then \u201CAdd\u201D.\n' +
+      '4. iPhone only: open the new Home Screen icon. If it asks for your link, paste this same link in the box and tap Activate (within 15 minutes of step 2).\n' +
+      '5. Tap Allow for camera and microphone when asked.\n\n' +
+      'This link works on ONE phone only, so please don\u2019t share or forward it. New phone? Call Dave at (254) 708-5029 for a new link.';
+  }
   function linkUrl(token) { return new URL('./', location.href).href + '?c=' + token; }
   function copy(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Link copied.'); }, function () { window.prompt('Copy this link:', text); });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Copied. Paste it into a text message.'); }, function () { window.prompt('Copy this link:', text); });
     else window.prompt('Copy this link:', text);
   }
   function activeLink(c) { for (var i = c.links.length - 1; i >= 0; i--) if (!c.links[i].revokedAt) return c.links[i]; return null; }
@@ -178,7 +205,7 @@
       var hist = c.links.map(function (l) {
         return '#' + l.rev + ': issued ' + when(l.issuedAt) + (l.claimedAt ? ', first used ' + when(l.claimedAt) : ', not used') + (l.revokedAt ? ', replaced/off ' + when(l.revokedAt) : '');
       }).join('<br>');
-      var box = (a && a.token) ? '<div class="linkbox"><b>Link for ' + esc(disp(c.name, a.rev)) + ':</b><br>' + esc(linkUrl(a.token)) + '<br><button type="button" class="act-copy" data-token="' + esc(a.token) + '">Copy link</button></div>' : '';
+      var box = (a && a.token) ? '<div class="linkbox"><b>Link for ' + esc(disp(c.name, a.rev)) + ':</b><br>' + esc(linkUrl(a.token)) + '<br><button type="button" class="act-copy" data-token="' + esc(a.token) + '">Copy link</button><button type="button" class="green act-copymsg" data-token="' + esc(a.token) + '" data-name="' + esc(c.name) + '">Copy message</button></div>' : '';
       return '<div class="row client" data-id="' + esc(c.id) + '"><div class="main"><b>' + esc(a ? disp(c.name, a.rev) : c.name) + '</b>' + pill +
         '<div class="note">' + count + ' report' + (count === 1 ? '' : 's') + '</div>' + box +
         '<div class="links">' + hist + '</div></div>' +
@@ -222,6 +249,7 @@
     var row = b.closest('.row');
     var id = row && row.dataset.id;
     if (b.classList.contains('act-copy')) { copy(linkUrl(b.dataset.token)); return; }
+    if (b.classList.contains('act-copymsg')) { copy(clientMessage(b.dataset.name, linkUrl(b.dataset.token))); return; }
     if (b.classList.contains('act-open') || b.classList.contains('act-dl')) {
       var r = findRep(id); toast('Loading…', 2500);
       fetchHtml(id).then(function (html) {
@@ -264,7 +292,7 @@
     api('owner_add_client', { name: name }).then(function (r) {
       $('add-name').value = '';
       var a = activeLink(r.client);
-      $('add-result').innerHTML = '<div class="linkbox"><b>Link for ' + esc(r.client.name) + ' (send this to them):</b><br>' + esc(linkUrl(a.token)) + '<br><button type="button" class="act-copy" data-token="' + esc(a.token) + '">Copy link</button></div>';
+      $('add-result').innerHTML = '<div class="linkbox"><b>Link for ' + esc(r.client.name) + ' (send this to them):</b><br>' + esc(linkUrl(a.token)) + '<br><button type="button" class="act-copy" data-token="' + esc(a.token) + '">Copy link</button><button type="button" class="green act-copymsg" data-token="' + esc(a.token) + '" data-name="' + esc(r.client.name) + '">Copy message</button></div>';
       return load();
     }).catch(function (e) { toast(e.code === 'exists' ? 'You already have a client with that name. Use Reissue link on them instead.' : 'Failed: ' + e.message, 6000); });
   });
