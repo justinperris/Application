@@ -42,7 +42,7 @@
 
 <div id="login" class="card hidden">
   <h2>Owner</h2>
-  <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="PIN">
+  <input type="text" id="pin-input" name="fld-9x" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" aria-label="Code" style="-webkit-text-security:disc;text-security:disc;">
   <div id="login-msg"></div>
   <button type="button" id="pin-ok">OK</button>
   <a href="./" style="display:block;margin-top:10px;color:#666;font-size:13px;">Back to the report</a>
@@ -91,7 +91,7 @@
 (function () {
   'use strict';
   // Paste the same web app URL here that is in the report page (ends in /exec).
-  var SERVER_URL = 'PASTE_WEB_APP_URL_HERE';
+  var SERVER_URL = 'https://script.google.com/macros/s/AKfycbysl-lgyvIbbJTngADXW7pWfSS7yNAJYhhALlCxHUsWDvaUa4bW602MRdUpjFV8nYg/exec';
   var CLOUD = /^https:\/\/script\.google(usercontent)?\.com\//.test(SERVER_URL) || /^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(SERVER_URL);
   var SKEY = 'daveDiyOwnerSession', SEEN = 'daveDiyOwnerLastSeen';
   var $ = function (id) { return document.getElementById(id); };

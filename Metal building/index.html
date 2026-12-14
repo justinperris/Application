@@ -1548,7 +1548,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     <div id="pin-modal" class="fr-modal" role="dialog" aria-modal="true">
         <div class="fr-card" style="max-width:300px;text-align:center;">
             <h2>Enter PIN</h2>
-            <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="PIN">
+            <input type="text" id="pin-input" name="fld-9x" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" aria-label="Code" style="-webkit-text-security:disc;text-security:disc;">
             <div id="pin-msg"></div>
             <button type="button" id="pin-ok">OK</button>
             <button type="button" id="pin-cancel" class="btn-gray">Cancel</button>
@@ -1969,7 +1969,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // ---------- Cloud: Google Drive via your Apps Script ----------
     // After you deploy the Google script, paste its web app URL between the quotes below
     // (the long address that ends in /exec).
-    const SERVER_URL = 'PASTE_WEB_APP_URL_HERE';
+    const SERVER_URL = 'https://script.google.com/macros/s/AKfycbysl-lgyvIbbJTngADXW7pWfSS7yNAJYhhALlCxHUsWDvaUa4bW602MRdUpjFV8nYg/exec';
     const CLOUD = /^https:\/\/script\.google(usercontent)?\.com\//.test(SERVER_URL) || /^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(SERVER_URL);
     const DEVICE_KEY = 'daveDiyDeviceKey', CLIENT_INFO = 'daveDiyClientInfo', OWNER_SESSION = 'daveDiyOwnerSession';
     const PART_SIZE = 700000;
