@@ -209,7 +209,7 @@
       return '<div class="row client" data-id="' + esc(c.id) + '"><div class="main"><b>' + esc(a ? disp(c.name, a.rev) : c.name) + '</b>' + pill +
         '<div class="note">' + count + ' report' + (count === 1 ? '' : 's') + '</div>' + box +
         '<div class="links">' + hist + '</div></div>' +
-        '<div class="acts"><button type="button" class="amber act-reissue">Reissue link</button>' + (a ? '<button type="button" class="red act-revoke">Turn off</button>' : '') + '</div></div>';
+        '<div class="acts"><button type="button" class="amber act-reissue">Reissue link</button>' + (a ? '<button type="button" class="red act-revoke">Turn off</button>' : '') + (count === 0 ? '<button type="button" class="red act-remove">Delete</button>' : '') + '</div></div>';
     }).join('');
     // reports
     var f = sel.value;
@@ -277,6 +277,14 @@
       var c = data.clients.filter(function (x) { return x.id === id; })[0];
       if (!confirm('Make a new link for ' + c.name + '?\n\nTheir current link and phone stop working. Their past reports stay with them.')) return;
       api('owner_reissue', { clientId: id }).then(function (r) { return load().then(function () { var a = activeLink(r.client); toast('New link ready: ' + disp(r.client.name, a.rev), 5000); }); }).catch(function (e) { toast('Failed: ' + e.message); });
+      return;
+    }
+    if (b.classList.contains('act-remove')) {
+      var c3 = data.clients.filter(function (x) { return x.id === id; })[0];
+      if (!confirm('Delete ' + c3.name + ' for good?\n\nTheir link and phone stop working. This cannot be undone.')) return;
+      api('owner_delete_client', { clientId: id }).then(function () { $('add-result').innerHTML = ''; return load(); }).then(function () { toast('Deleted.'); }).catch(function (e) {
+        toast(e.code === 'has_reports' ? 'They have reports (check Recently deleted), so use Turn off instead.' : e.code === 'unknown_action' ? 'Your Google script needs the delete update first.' : 'Failed: ' + e.message, 6000);
+      });
       return;
     }
     if (b.classList.contains('act-revoke')) {
