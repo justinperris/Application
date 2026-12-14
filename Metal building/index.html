@@ -116,7 +116,7 @@
                 border: none;
                 page-break-inside: auto;
             }
-            button, #drop-zone, .images, #annotate-modal, .hr-option, .fr-modal, #fr-toast, #update-banner, #video-wrap, .save-note, #sync-chip, #activation-banner { display: none !important; }
+            button, #drop-zone, .images, #annotate-modal, .hr-option, #locked-note, .fr-modal, #fr-toast, #update-banner, #video-wrap, .save-note, #sync-chip, #activation-banner { display: none !important; }
         }
 
         /* ===== Saved reports / history / video / first-run additions ===== */
@@ -231,6 +231,7 @@
         </label>
 
         <button onclick="if (requireYardAndShift()) generatePreview()">Update Preview</button>
+        <div id="locked-note" style="font-size:14px; color:#555; margin:6px 4px;">These buttons become available after it's been saved.</div>
         <button data-gated="1" onclick="if (exportGate()) exportAsImage()">Export as Image (PNG)</button>
         <button data-gated="1" onclick="if (exportGate()) exportAsPDF()">Download PDF</button>
         <button data-gated="1" onclick="if (exportGate()) { generatePreview(); window.print(); }">Print</button>
@@ -2176,6 +2177,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         if (!CLOUD) return;
         const open = savedState && savedState.status === 'synced' && savedState.sig === currentSig();
         document.querySelectorAll('button[data-gated]').forEach((b) => b.classList.toggle('locked', !open));
+        $('locked-note').style.display = open ? 'none' : '';
     }, 700);
 
     // ---------- Save Report ----------
